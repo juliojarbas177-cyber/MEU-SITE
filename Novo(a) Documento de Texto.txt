@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurante do Jean</title>
+<style>
+  body { font-family: Arial; padding: 20px; background:#f2f2f2; }
+  .card { border-radius: 10px; padding:10px; margin:10px; display:inline-block; vertical-align:top; width:180px; box-shadow:0 0 5px #ccc; cursor:pointer; }
+  .card img { width:100%; height:100px; object-fit:cover; border-radius:10px; }
+  .category { font-weight:bold; margin-top:5px; }
+  .total { font-weight:bold; font-size:18px; margin-top:10px; }
+  .btn { background:#28a745; color:white; padding:10px 15px; border:none; border-radius:5px; cursor:pointer; margin-top:10px; width:100%; }
+  .input { width:100%; padding:8px; margin:5px 0; border-radius:5px; border:1px solid #ccc; }
+  .pedido-item { margin:5px 0; }
+</style>
+</head>
+<body>
+
+<h1>🍽️ Restaurante do Jean</h1>
+<p>Horário: Segunda a Domingo 10:00 - 15:00</p>
+
+<h2>📋 Cardápio</h2>
+<div id="cards"></div>
+
+<h2>🛒 Pedido</h2>
+<input class="input" id="cliente" placeholder="Nome do cliente">
+<select class="input" id="pagamento">
+  <option value="PIX">PIX</option>
+  <option value="CARTAO">Cartão</option>
+  <option value="DINHEIRO">Dinheiro</option>
+</select>
+<input class="input" id="troco" placeholder="Troco para quanto?" style="display:none;">
+
+<div id="pedido"></div>
+<div class="total">Total: R$ <span id="total">0</span>,00</div>
+<button class="btn" onclick="enviarPedido()">📲 Enviar Pedido</button>
+
+<script>
+const chavePIX = "703.175.341-49";
+const localizacao = "https://maps.app.goo.gl/r1phGZFjpWHWu1Th9?g_st=ic";
+const contatos = ["8981144122","8981107297"];
+
+const produtos = [
+  {nome:"Refrigerante 2L",preco:15,categoria:"Bebida",img:"https://images.unsplash.com/photo-1514511012217-16de78c5d33f?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Refrigerante 1L",preco:13,categoria:"Bebida",img:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Água mineral",preco:5,categoria:"Bebida",img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Refrigerante lata",preco:6,categoria:"Bebida",img:"https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Marmita",preco:28,categoria:"Marmita",img:"https://images.unsplash.com/photo-1603133872874-9c7fa576d0a6?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Marmita domingo",preco:30,categoria:"Marmita",img:"https://images.unsplash.com/photo-1617196030086-2a72f6df57b3?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Selve Selfie",preco:40,categoria:"Marmita",img:"https://images.unsplash.com/photo-1626173299232-bc35f62519f6?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Prato do dia",preco:30,categoria:"Prato",img:"https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Costela com mandioca",preco:30,categoria:"Prato",img:"https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=800&q=80"},
+  {nome:"Strogonoff de frango",preco:30,categoria:"Prato",img:"https://images.unsplash.com/photo-1627308595229-7830a5c91f9f?auto=format&fit=crop&w=800&q=80"}
+];
+
+let pedido = [];
+
+const cardsDiv = document.getElementById("cards");
+const pedidoDiv = document.getElementById("pedido");
+const totalSpan = document.getElementById("total");
+const pagamentoSelect = document.getElementById("pagamento");
+const trocoInput = document.getElementById("troco");
+
+produtos.forEach((p,i)=>{
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<img src="${p.img}"><div class="category">${p.categoria}</div><div>${p.nome}</div><div>R$ ${p.preco},00</div>`;
+  card.onclick = ()=>{ pedido.push(p); atualizarPedido(); };
+  cardsDiv.appendChild(card);
+});
+
+pagamentoSelect.onchange = ()=>{
+  if(pagamentoSelect.value==="DINHEIRO") trocoInput.style.display="block";
+  else trocoInput.style.display="none";
+}
+
+function atualizarPedido(){
+  pedidoDiv.innerHTML = "";
+  let total = 0;
+  pedido.forEach((i,index)=>{
+    total += i.preco;
+    const div = document.createElement("div");
+    div.className = "pedido-item";
+    div.textContent = `[${i.categoria}] ${i.nome} → R$ ${i.preco},00`;
+    pedidoDiv.appendChild(div);
+  });
+  totalSpan.textContent = total;
+}
+
+function enviarPedido(){
+  const cliente = document.getElementById("cliente").value;
+  if(!cliente){ alert("Digite o nome do cliente!"); return; }
+  let total = pedido.reduce((a,b)=>a+b.preco,0);
+  let mensagem = `🧾 Pedido - Restaurante do Jean\n👤 Cliente: ${cliente}\n📍 Local: ${localizacao}\n\n🍽️ Itens:\n`;
+  pedido.forEach(i=>mensagem += `- [${i.categoria}] ${i.nome} → R$ ${i.preco},00\n`);
+  mensagem += `\n💸 Pagamento: ${pagamentoSelect.value}\n`;
+  if(pagamentoSelect.value==="DINHEIRO" && trocoInput.value) mensagem += `💰 Troco para: R$ ${trocoInput.value},00\n`;
+  if(pagamentoSelect.value==="PIX") mensagem += `🔑 Chave PIX: ${chavePIX}\n`;
+  mensagem += `\n💲 Total: R$ ${total},00`;
+
+  contatos.forEach(c=>{
+    window.open(`https://wa.me/55${c}?text=${encodeURIComponent(mensagem)}`, "_blank");
+  });
+
+  pedido = [];
+  atualizarPedido();
+  document.getElementById("cliente").value="";
+  trocoInput.value="";
+}
+</script>
+</body>
+</html>
